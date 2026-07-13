@@ -1740,4 +1740,7 @@ kbd {
     animation:none!important;
     transition:none!important
   }
+  .onboarding__visual span {
+    animation:onboarding-float 1.2s ease-in-out infinite!important
+  }
 }
