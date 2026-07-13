@@ -106,6 +106,7 @@ const elements = {
   onboardingVisual: $('#onboardingVisual span'),
   pageTitle: $('#pageTitle'),
   periodToggle: $('#periodToggle'),
+  previousOnboarding: $('#previousOnboarding'),
   projectionChart: $('#projectionChart'),
   rankingChart: $('#rankingChart'),
   rateLabel: $('#rateLabel'),
@@ -147,17 +148,6 @@ const state = {
 
 // Data and persistence
 
-function createSampleSubscriptions() {
-  return [
-    { id: 'netflix', name: 'Netflix', value: 55.9, cycle: 'monthly', category: 'Streaming', date: futureDate(3), usage: 'high' },
-    { id: 'spotify', name: 'Spotify', value: 21.9, cycle: 'monthly', category: 'Música', date: futureDate(8), usage: 'high' },
-    { id: 'notion', name: 'Notion', value: 48, cycle: 'monthly', category: 'Trabalho', date: futureDate(14), usage: 'medium' },
-    { id: 'gympass', name: 'Wellhub', value: 89.9, cycle: 'monthly', category: 'Fitness', date: futureDate(21), usage: 'low' },
-    { id: 'icloud', name: 'iCloud+', value: 14.9, cycle: 'monthly', category: 'Armazenamento', date: futureDate(26), usage: 'high' },
-    { id: 'duolingo', name: 'Duolingo', value: 179.9, cycle: 'annual', category: 'Educação', date: futureDate(29), usage: 'medium' },
-  ];
-}
-
 function normalizeSubscription(item) {
   if (!item || typeof item !== 'object') return null;
 
@@ -183,15 +173,15 @@ function normalizeSubscription(item) {
 function loadSubscriptions() {
   try {
     const storedValue = localStorage.getItem(CONFIG.storageKey);
-    if (storedValue === null) return createSampleSubscriptions();
+    if (storedValue === null) return [];
 
     const parsedValue = JSON.parse(storedValue);
-    if (!Array.isArray(parsedValue)) return createSampleSubscriptions();
+    if (!Array.isArray(parsedValue)) return [];
 
     return parsedValue.map(normalizeSubscription).filter(Boolean);
   } catch (error) {
     console.warn('Não foi possível carregar as assinaturas salvas.', error);
-    return createSampleSubscriptions();
+    return [];
   }
 }
 
@@ -318,9 +308,7 @@ function init() {
   handleRouteChange();
   renderAll();
 
-  if (!hasCompletedOnboarding()) {
-    elements.onboarding.hidden = false;
-  }
+  elements.onboarding.hidden = false;
 }
 
 function bindEvents() {
@@ -355,6 +343,7 @@ function bindEvents() {
   elements.selectAll.addEventListener('click', toggleSelectAll);
   elements.cancelList.addEventListener('change', renderSimulator);
   elements.nextOnboarding.addEventListener('click', showNextOnboardingStep);
+  elements.previousOnboarding.addEventListener('click', showPreviousOnboardingStep);
   elements.skipOnboarding.addEventListener('click', finishOnboarding);
 }
 
@@ -440,7 +429,9 @@ function renderAll() {
 function renderSummary() {
   const monthlyTotal = getMonthlyTotal();
   const visibleTotal = state.annualView ? monthlyTotal * 12 : monthlyTotal;
-  const change = Math.min(18, Math.max(2, state.subscriptions.length * 1.3));
+  const change = state.subscriptions.length
+    ? Math.min(18, Math.max(2, state.subscriptions.length * 1.3))
+    : 0;
 
   elements.navCount.textContent = state.subscriptions.length;
   elements.monthlyTotal.textContent = formatMoney(visibleTotal);
@@ -448,7 +439,9 @@ function renderSummary() {
   elements.totalCaption.textContent = state.annualView
     ? 'Projeção anual das assinaturas ativas'
     : 'Somando suas assinaturas ativas';
-  elements.monthlyTrend.textContent = `↓ ${change.toFixed(1).replace('.', ',')}%`;
+  elements.monthlyTrend.textContent = change
+    ? `↓ ${change.toFixed(1).replace('.', ',')}%`
+    : '0%';
 }
 
 function renderMiniBars() {
@@ -461,7 +454,7 @@ function renderMiniBars() {
       <div
         class="mini-bar"
         data-label="${label}"
-        style="height:${Math.max(15, factors[index] * 75)}%;animation-delay:${index * 0.06}s"
+        style="height:${monthlyTotal ? Math.max(15, factors[index] * 75) : 5}%;animation-delay:${index * 0.06}s"
         title="${formatMoney(monthlyTotal * factors[index])}"
       ></div>
     `)
@@ -479,6 +472,8 @@ function renderNextBill() {
   const nextBill = getUpcomingSubscriptions()[0];
 
   if (!nextBill) {
+    elements.nextBillLogo.textContent = '—';
+    elements.nextBillLogo.removeAttribute('style');
     elements.nextBillName.textContent = 'Nenhuma cobrança';
     elements.nextBillDate.textContent = 'Cadastre uma assinatura';
     elements.nextBillValue.textContent = formatMoney(0);
@@ -1220,6 +1215,16 @@ function showNextOnboardingStep() {
   }
 
   state.onboardingStep += 1;
+  renderOnboardingStep();
+}
+
+function showPreviousOnboardingStep() {
+  if (state.onboardingStep === 0) return;
+  state.onboardingStep -= 1;
+  renderOnboardingStep();
+}
+
+function renderOnboardingStep() {
   const step = ONBOARDING_STEPS[state.onboardingStep];
   elements.onboardingTitle.textContent = step.title;
   elements.onboardingText.textContent = step.text;
@@ -1232,10 +1237,10 @@ function showNextOnboardingStep() {
   elements.nextOnboarding.textContent = state.onboardingStep === ONBOARDING_STEPS.length - 1
     ? 'Começar agora →'
     : 'Continuar →';
+  elements.previousOnboarding.hidden = state.onboardingStep === 0;
 }
 
 function finishOnboarding() {
-  saveOnboardingCompletion();
   elements.onboarding.hidden = true;
   elements.onboarding.setAttribute('aria-hidden', 'true');
 }

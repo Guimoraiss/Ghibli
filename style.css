@@ -1371,7 +1371,7 @@ kbd {
   background:var(--green);
   color:#07100c;
   font-size:27px;
-  animation:float 2.5s ease-in-out infinite
+  animation:onboarding-float 1.2s ease-in-out infinite
 }
 .onboarding__visual i {
   position:absolute;
@@ -1394,9 +1394,9 @@ kbd {
   bottom:20%;
   background:var(--green)
 }
-@keyframes float {
+@keyframes onboarding-float {
   50% {
-    transform:translateY(-7px)
+    transform:translateY(-4px)
   }
 }
 .onboarding h2 {
@@ -1414,6 +1414,11 @@ kbd {
   align-items:center;
   justify-content:space-between;
   margin-top:30px
+}
+.onboarding__actions {
+  display:flex;
+  align-items:center;
+  gap:8px
 }
 .step-dots {
   display:flex;
@@ -1732,7 +1737,7 @@ kbd {
 
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {
-    animation-duration:.01ms!important;
-    transition-duration:.01ms!important
+    animation:none!important;
+    transition:none!important
   }
 }
