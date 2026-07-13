@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090b10">
+    <title>Ghibli — Controle de assinaturas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+  </head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#inicio" aria-label="Subly - início">
+        <span class="brand__mark">G</span>
+        <span>Ghibli</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a class="nav-link is-active" href="#inicio" data-page="inicio">
+          <span class="nav-icon">⌂</span><span>Visão geral</span>
+        </a>
+        <a class="nav-link" href="#assinaturas" data-page="assinaturas">
+          <span class="nav-icon">▣</span><span>Assinaturas</span>
+          <span class="nav-count" id="navCount">0</span>
+        </a>
+        <a class="nav-link" href="#analise" data-page="analise">
+          <span class="nav-icon">⌁</span><span>Análises</span>
+        </a>
+        <a class="nav-link" href="#simulador" data-page="simulador">
+          <span class="nav-icon">↗</span><span>Simulador</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__foot">
+        <div class="sidebar-tip">
+          <span class="sidebar-tip__icon">✦</span>
+          <div><strong>Organize. Economize.</strong><small>Seu dinheiro, mais inteligente.</small></div>
+        </div>
+        <p class="storage-note">Dados salvos neste dispositivo</p>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="currentDate"></p>
+          <h1 id="pageTitle">Visão geral</h1>
+        </div>
+        <div class="topbar__actions">
+          <button class="icon-button" id="searchToggle" type="button" aria-label="Buscar assinaturas" title="Buscar (/)" >⌕</button>
+          <button class="button button--primary" id="addSubscription" type="button"><span>＋</span> Nova assinatura</button>
+        </div>
+      </header>
+
+      <div class="search-bar" id="globalSearch" hidden>
+        <span>⌕</span>
+        <input id="globalSearchInput" type="search" placeholder="Busque por nome ou categoria..." autocomplete="off">
+        <kbd>ESC</kbd>
+      </div>
+
+      <section class="page is-active" id="inicio" aria-labelledby="pageTitle">
+        <div class="hero-grid">
+          <article class="balance-card panel">
+            <div class="card-heading">
+              <div>
+                <p class="label">Gasto mensal</p>
+                <div class="total-line">
+                  <strong id="monthlyTotal">R$ 0,00</strong>
+                  <span class="trend trend--down" id="monthlyTrend">↓ 0%</span>
+                </div>
+              </div>
+              <button class="period-toggle" id="periodToggle" type="button"><span class="is-selected">Mês</span><span>Ano</span></button>
+            </div>
+            <p class="balance-card__caption" id="totalCaption">Somando suas assinaturas ativas</p>
+            <div class="mini-chart" id="miniBars" aria-label="Histórico de gastos dos últimos meses"></div>
+            <div class="balance-card__footer">
+              <span><i class="dot dot--green"></i>Este mês</span>
+              <strong id="annualTotal">R$ 0,00 / ano</strong>
+            </div>
+          </article>
+
+          <article class="next-bill panel">
+            <div class="card-heading">
+              <p class="label">Próxima cobrança</p>
+              <span class="status-pill">Em breve</span>
+            </div>
+            <div class="next-bill__service">
+              <div class="service-logo" id="nextBillLogo">N</div>
+              <div>
+                <strong id="nextBillName">Nenhuma cobrança</strong>
+                <span id="nextBillDate">Cadastre uma assinatura</span>
+              </div>
+            </div>
+            <div class="next-bill__value">
+              <span>Valor previsto</span>
+              <strong id="nextBillValue">R$ 0,00</strong>
+            </div>
+            <button class="text-button" data-go="assinaturas" type="button">Ver todas as cobranças <span>→</span></button>
+          </article>
+        </div>
+
+        <article class="billing-timeline panel" aria-labelledby="billingTimelineTitle">
+          <div class="billing-timeline__head">
+            <div>
+              <p class="eyebrow">AGENDA FINANCEIRA</p>
+              <h2 id="billingTimelineTitle">Próximas cobranças</h2>
+            </div>
+            <strong id="upcomingTotal">R$ 0,00 nos próximos 30 dias</strong>
+          </div>
+          <div class="billing-groups" id="billingTimeline"></div>
+        </article>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SEUS SERVIÇOS</p>
+            <h2>Assinaturas ativas</h2>
+          </div>
+          <button class="text-button" data-go="assinaturas" type="button">Gerenciar todas <span>→</span></button>
+        </div>
+        <div class="subscription-grid" id="homeSubscriptions"></div>
+
+        <div class="insight-layout">
+          <article class="panel insight-feature">
+            <div class="insight-feature__icon">✦</div>
+            <div>
+              <p class="eyebrow">INSIGHT DA SEMANA</p>
+              <h2 id="mainInsightTitle">Seus gastos estão sob controle</h2>
+              <p id="mainInsightText">Continue cadastrando suas assinaturas para receber análises personalizadas.</p>
+            </div>
+            <button class="button button--soft" id="mainInsightAction" type="button">Ver análise</button>
+          </article>
+          <article class="panel usage-card">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">CUSTO POR USO</p>
+                <h3>Vale o que custa?</h3>
+              </div>
+              <span class="nav-icon">↗</span>
+            </div>
+            <div id="usagePreview"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="assinaturas" aria-labelledby="pageTitle">
+        <div class="toolbar panel">
+          <label class="toolbar__search"><span>⌕</span><input id="listSearch" type="search" placeholder="Buscar assinatura..."></label>
+          <select id="categoryFilter" aria-label="Filtrar por categoria"><option value="all">Todas as categorias</option></select>
+          <select id="sortFilter" aria-label="Ordenar assinaturas"><option value="value-desc">Maior valor</option><option value="value-asc">Menor valor</option><option value="date-asc">Próxima cobrança</option><option value="name-asc">Nome (A–Z)</option></select>
+          <button class="button button--soft" id="reorderButton" type="button">↕ Reordenar</button>
+        </div>
+        <div class="list-meta">
+          <p><strong id="listCount">0 assinaturas</strong> cadastradas</p>
+          <p id="listMonthly">R$ 0,00 por mês</p>
+        </div>
+        <div class="subscription-list" id="subscriptionList"></div>
+        <div class="empty-state panel" id="emptyState" hidden><span>◎</span><h2>Nenhuma assinatura por aqui</h2><p>Adicione seu primeiro serviço e comece a entender para onde seu dinheiro está indo.</p><button class="button button--primary" data-add type="button">＋ Adicionar assinatura</button></div>
+      </section>
+
+      <section class="page" id="analise" aria-labelledby="pageTitle">
+        <div class="analysis-summary">
+          <div>
+            <p class="eyebrow">PANORAMA FINANCEIRO</p>
+            <h2>Entenda seus gastos</h2>
+            <p>Os números contam uma história. Aqui está a sua.</p>
+          </div>
+          <div class="summary-chip">
+            <span>Média por serviço</span>
+            <strong id="averageCost">R$ 0,00</strong>
+          </div>
+        </div>
+        <div class="chart-grid">
+          <article class="panel chart-card chart-card--donut">
+            <div class="card-heading">
+              <div><p class="eyebrow">DISTRIBUIÇÃO</p><h3>Gastos por categoria</h3></div>
+            </div>
+            <div class="donut-wrap">
+              <canvas id="donutChart" width="260" height="260"></canvas>
+              <div class="donut-center"><span>Total mensal</span><strong id="donutTotal">R$ 0</strong></div>
+              <div class="chart-legend" id="donutLegend"></div>
+            </div>
+          </article>
+          <article class="panel chart-card">
+            <div class="card-heading">
+              <div><p class="eyebrow">EVOLUÇÃO</p><h3>Gasto nos últimos meses</h3></div>
+              <span class="trend trend--down">ao vivo</span>
+            </div>
+            <canvas id="lineChart" width="680" height="300"></canvas>
+          </article>
+          <article class="panel chart-card chart-card--wide">
+            <div class="card-heading">
+              <div><p class="eyebrow">RANKING</p><h3>Suas assinaturas mais caras</h3></div>
+              <span class="label">VALOR MENSAL</span>
+            </div>
+            <div class="ranking-chart" id="rankingChart"></div>
+          </article>
+        </div>
+        <div class="section-heading">
+          <div><p class="eyebrow">MOTOR INTELIGENTE</p><h2>Oportunidades encontradas</h2></div>
+        </div>
+        <div class="alerts-grid" id="alertsGrid"></div>
+      </section>
+
+      <section class="page" id="simulador" aria-labelledby="pageTitle">
+        <div class="simulator-intro">
+          <p class="eyebrow">SIMULADOR DE CANCELAMENTO</p>
+          <h2>E se esse dinheiro fosse seu?</h2>
+          <p>Selecione o que você cogita cancelar e veja o impacto da economia no seu futuro.</p>
+        </div>
+        <div class="simulator-layout">
+          <article class="panel cancel-picker">
+            <div class="card-heading">
+              <div><p class="label">Escolha as assinaturas</p><h3>O que pode sair?</h3></div>
+              <button class="text-button" id="selectAll" type="button">Selecionar tudo</button>
+            </div>
+            <div id="cancelList"></div>
+          </article>
+          <article class="panel savings-result">
+            <p class="eyebrow">VOCÊ ECONOMIZARIA</p>
+            <div class="savings-now"><strong id="monthlySavings">R$ 0,00</strong><span>por mês</span></div>
+            <div class="savings-strip">
+              <div><span>Em 1 ano</span><strong id="yearSavings">R$ 0</strong></div>
+              <div><span>Em 5 anos</span><strong id="fiveSavings">R$ 0</strong></div>
+              <div><span>Em 10 anos</span><strong id="tenSavings">R$ 0</strong></div>
+            </div>
+            <div class="rate-control">
+              <label for="interestRate">Rendimento anual estimado <strong id="rateLabel">10%</strong></label>
+              <input id="interestRate" type="range" min="0" max="15" value="10" step="1">
+            </div>
+            <div class="projection-chart" id="projectionChart"></div>
+            <p class="projection-note">Projeção com aportes mensais e juros compostos. Valores estimados.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navegação mobile">
+    <a class="is-active" href="#inicio" data-page="inicio"><span>⌂</span><small>Início</small></a>
+    <a href="#assinaturas" data-page="assinaturas"><span>▣</span><small>Serviços</small></a>
+    <button id="mobileAdd" type="button" aria-label="Nova assinatura">＋</button>
+    <a href="#analise" data-page="analise"><span>⌁</span><small>Análise</small></a>
+    <a href="#simulador" data-page="simulador"><span>↗</span><small>Simular</small></a>
+  </nav>
+
+  <dialog class="modal" id="subscriptionModal">
+    <form id="subscriptionForm" method="dialog" novalidate>
+      <div class="modal__head">
+        <div><p class="eyebrow">ASSINATURA</p><h2 id="modalTitle">Nova assinatura</h2></div>
+        <button class="modal__close" id="closeModal" type="button" aria-label="Fechar">×</button>
+      </div>
+      <input id="subscriptionId" type="hidden">
+      <div class="form-grid">
+        <div class="quick-services field--wide">
+          <span>Atalhos populares</span>
+          <div class="quick-services__list">
+            <button type="button" data-quick-service="Netflix|55.90|Streaming">N <small>Netflix</small></button>
+            <button type="button" data-quick-service="Spotify|21.90|Música">S <small>Spotify</small></button>
+            <button type="button" data-quick-service="YouTube Premium|24.90|Streaming">Y <small>YouTube</small></button>
+            <button type="button" data-quick-service="iCloud+|14.90|Armazenamento">i <small>iCloud+</small></button>
+            <button type="button" data-quick-service="Canva|34.90|Trabalho">C <small>Canva</small></button>
+          </div>
+        </div>
+        <label class="field field--wide"><span>Nome do serviço</span><input id="serviceName" name="serviceName" type="text" placeholder="Ex.: Netflix" maxlength="40" required><small class="field-error"></small></label>
+        <label class="field"><span>Valor</span><div class="money-input"><b>R$</b><input id="serviceValue" name="serviceValue" type="text" inputmode="decimal" placeholder="39,90" required></div><small class="field-error"></small></label>
+        <label class="field"><span>Ciclo</span><select id="serviceCycle" name="serviceCycle"><option value="monthly">Mensal</option><option value="annual">Anual</option></select></label>
+        <label class="field"><span>Categoria</span><select id="serviceCategory" name="serviceCategory"><option>Streaming</option><option>Música</option><option>Trabalho</option><option>Educação</option><option>Fitness</option><option>Armazenamento</option><option>Outros</option></select></label>
+        <label class="field"><span>Próxima cobrança</span><input id="serviceDate" name="serviceDate" type="date" required><small class="field-error"></small></label>
+        <div class="cost-preview field--wide" id="costPreview" aria-live="polite"><span>Custo equivalente</span><strong>R$ 0,00 por mês</strong></div>
+        <fieldset class="field field--wide usage-field">
+          <legend>Quanto você usa?</legend>
+          <label><input type="radio" name="usage" value="high" checked><span>Uso muito<small>Quase todo dia</small></span></label>
+          <label><input type="radio" name="usage" value="medium"><span>Uso pouco<small>Algumas vezes</small></span></label>
+          <label><input type="radio" name="usage" value="low"><span>Quase nunca<small>Raramente uso</small></span></label>
+        </fieldset>
+      </div>
+      <div class="modal__actions">
+        <button class="button button--ghost" id="cancelModal" type="button">Cancelar</button>
+        <button class="button button--primary" id="saveSubscription" type="submit">Salvar assinatura</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMessage">Assinatura removida.</span><button id="undoButton" type="button">Desfazer</button><i class="toast__progress" id="toastProgress" aria-hidden="true"></i></div>
+
+  <div class="onboarding" id="onboarding" hidden>
+    <div class="onboarding__card">
+      <button class="onboarding__skip" id="skipOnboarding" type="button">Pular</button>
+      <div class="onboarding__visual" id="onboardingVisual"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></span><i></i><i></i><i></i></div>
+      <p class="eyebrow">BEM-VINDO AO SUBLY</p><h2 id="onboardingTitle">Todas as assinaturas. Uma visão clara.</h2><p id="onboardingText">Organize seus serviços, descubra desperdícios e tome decisões melhores com seu dinheiro.</p>
+      <div class="onboarding__foot"><div class="step-dots"><i class="is-active"></i><i></i><i></i></div><button class="button button--primary" id="nextOnboarding" type="button">Continuar →</button></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
